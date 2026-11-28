@@ -5,13 +5,15 @@ RUN apt-get update && \
 
 WORKDIR /home/flask
 
+RUN groupadd -r flaskuser && \
+    useradd -r -g flaskuser flaskuser && \
+    chown flaskuser:flaskuser /home/flask
+
 COPY requirements.txt .
 RUN pip install -r requirements.txt --no-cache-dir
 
 COPY . .
 
-RUN groupadd -r flaskuser && useradd -r -g flaskuser flaskuser
-RUN chown -R flaskuser:flaskuser /home/flask
 USER flaskuser
 
 EXPOSE 5000

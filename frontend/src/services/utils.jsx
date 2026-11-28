@@ -5,8 +5,11 @@ export const renderDescription = (text) => {
     const parts = text.split(urlRegex);
 
     return parts.map((part, index) => {
-        if (urlRegex.test(part)) {
+        // With a capture group, split() puts the URLs at odd indices
+        if (index % 2 === 1) {
             const href = part.startsWith("http") ? part : `https://${part}`;
+            // Display only up to the query string / fragment; href keeps the full URL
+            const display = part.split(/[?#]/)[0];
             return (
                 <a
                     key={index}
@@ -14,7 +17,7 @@ export const renderDescription = (text) => {
                     target="_blank"
                     rel="noopener noreferrer"
                 >
-                    {part}
+                    {display}
                 </a>
             );
         }

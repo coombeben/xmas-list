@@ -4,6 +4,23 @@ import {renderDescription} from "../services/utils";
 
 const OtherUsersListsPage = () => {
     const [otherUsersLists, setOtherUsersLists] = useState([]);
+    const [filter, setFilter] = useState("all");
+
+    const FILTERS = [
+        {key: "all", label: "All items"},
+        {key: "available", label: "Still available"},
+        {key: "mine", label: "Bought by me"},
+    ];
+
+    const currentUserId = sessionStorage.getItem('userId');
+
+    const matchesFilter = (item) => {
+        if (filter === "available") return item.purchased_by_user_id === null;
+        if (filter === "mine") {
+            return item.purchased_by_user_id !== null && item.purchased_by_user_id.toString() === currentUserId;
+        }
+        return true;
+    };
 
     useEffect(() => {
         loadOtherUsersLists();
@@ -37,8 +54,23 @@ const OtherUsersListsPage = () => {
     };
 
     return (
-        <div className="row pt-3 px-3">
-            {otherUsersLists.map(user => (
+        <div className="pt-3 px-3">
+        <div className="btn-group mb-3" role="group" aria-label="Filter items">
+            {FILTERS.map(f => (
+                <button
+                    key={f.key}
+                    type="button"
+                    className={`btn ${filter === f.key ? "btn-primary" : "btn-outline-primary"}`}
+                    onClick={() => setFilter(f.key)}
+                >
+                    {f.label}
+                </button>
+            ))}
+        </div>
+        <div className="row">
+            {otherUsersLists.map(user => {
+                const visibleItems = user.items.filter(matchesFilter);
+                return (
                 <div
                     key={user.user_id}
                     className="col-12 col-md-6 col-lg-4 mb-4"
@@ -46,7 +78,16 @@ const OtherUsersListsPage = () => {
                     <div className="card shadow">
                         <div className="card-header">{user.username}'s list</div>
                         <ul className="list-group list-group-flush">
-                            {user.items.map(item => (
+                            {visibleItems.length === 0 && (
+                                <li className="list-group-item text-muted fst-italic">
+                                    {user.items.length === 0
+                                        ? "No items on this list."
+                                        : filter === "mine"
+                                            ? "You haven't bought anything from this list."
+                                            : "No items on this list are still available."}
+                                </li>
+                            )}
+                            {visibleItems.map(item => (
                                 <li
                                     key={item.item_id}
                                     className="list-group-item d-flex justify-content-between align-items-center"
@@ -85,7 +126,9 @@ const OtherUsersListsPage = () => {
                         </ul>
                     </div>
                 </div>
-            ))}
+                );
+            })}
+        </div>
         </div>
     );
 };

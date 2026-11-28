@@ -221,3 +221,8 @@ li[style*="border: 2px dashed"]:hover {
 .list-group-item strong {
     color: var(--christmas-dark-green);
 }
+/* Segmented control: keep buttons from lifting on hover so the group stays aligned */
+.btn-group > .btn:hover {
+    transform: none;
+    box-shadow: none;
+}

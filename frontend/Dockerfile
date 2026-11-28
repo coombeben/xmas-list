@@ -1,4 +1,4 @@
-FROM node:23-bookworm AS build
+FROM node:26-trixie-slim AS build
 
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL

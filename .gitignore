@@ -1,6 +1,7 @@
-/.idea
-/.git
-backend/venv
-/frontend/node_modules
+.idea/
+.venv/
+build/
+dist/
+node_modules/
 **/__pycache__
-.env
+.env*
